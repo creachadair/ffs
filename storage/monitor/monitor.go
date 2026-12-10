@@ -59,7 +59,7 @@ type Config[DB any, KV blob.KV] struct {
 	// safe default.
 	Prefix dbkey.Prefix
 
-	// NewKV construts a KV instance from the current state, where db is the
+	// NewKV constructs a KV instance from the current state, where db is the
 	// store state, pfx the derived prefix for the new KV, and name is the name
 	// passed to the KV call.
 	NewKV func(ctx context.Context, db DB, pfx dbkey.Prefix, name string) (KV, error)
