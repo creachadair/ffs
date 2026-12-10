@@ -93,7 +93,9 @@ type Data struct{ f *File }
 // Size returns the effective size of the file content in bytes.
 func (d Data) Size() int64 { d.f.mu.RLock(); defer d.f.mu.RUnlock(); return d.f.data.totalBytes }
 
-// Len returns the number of data blocks for the file.
+// Len returns the total number of data blocks used by the file.  This total
+// includes repetitions, meaning a file that uses the same data at different
+// offsets will count those as separate blocks.
 func (d Data) Len() int { d.f.mu.RLock(); defer d.f.mu.RUnlock(); return d.lenLocked() }
 
 func (d Data) lenLocked() int {
@@ -104,8 +106,10 @@ func (d Data) lenLocked() int {
 	return nb
 }
 
-// Keys returns the storage keys of the data blocks for the file.  If the file
-// has no binary data, the slice is empty.
+// Keys returns the distinct storage keys of the data blocks for the file,
+// ordered lexicographically.  Each storage key is reported only once, even if
+// it is used multiple times at different offsets within the file.
+// If the file has no binary data, the result is empty.
 func (d Data) Keys() []string {
 	d.f.mu.RLock()
 	defer d.f.mu.RUnlock()
